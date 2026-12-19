@@ -119,7 +119,7 @@
      this extra headroom is simply unused there, harmless either way. */
   .wlc-mobile-submenu.open { max-height:260px; opacity:1; margin-top:10px; }
   .wlc-mobile-submenu-label { color:rgba(255,255,255,0.45); font-size:10.5px; font-weight:700; letter-spacing:0.14em; }
-  .wlc-mobile-submenu-textlink { display:inline-block; text-decoration:none; cursor:pointer; }
+  .wlc-mobile-submenu-textlink { display:inline-block; text-decoration:none; cursor:pointer; text-align:center; }
   .wlc-mobile-submenu-textlink:hover, .wlc-mobile-submenu-textlink:active { color:#fff; }
   .wlc-mobile-submenu-link { display:inline-flex; padding:4px 0 !important; }
   .wlc-mobile-submenu-link img { height:26px; width:auto; display:block; }
@@ -143,7 +143,8 @@
   .wlc-mega-inner { width:max-content; max-width:calc(100vw - 32px); margin:0; padding:6px 10px; align-items:center; gap:6px; }
   .wlc-mega-content { display:none; align-items:center; gap:10px; }
   .wlc-mega-panel[data-active="about"] .wlc-mega-content[data-content="about"] { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
-  .wlc-mega-panel[data-active="ministries"] .wlc-mega-content[data-content="ministries"] { display:flex; }
+  /* Dec 2026: CONNECT now has 3 entries (Dgroup + the two Dgroup Project links), stacked like ABOUT. */
+  .wlc-mega-panel[data-active="ministries"] .wlc-mega-content[data-content="ministries"] { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
   /* ABOUT now holds two entries (main church + ICP D.Corner), ICP D.Corner stacked directly
      below the main church entry (not side by side), each its own label+logo group, separated
      by a thin horizontal divider. */
@@ -420,6 +421,14 @@
       <div class="wlc-mega-item">
         <a class="wlc-mega-label wlc-mega-textlink" href="dgroup.html">DGROUP</a>
       </div>
+      <div class="wlc-mega-divider"></div>
+      <div class="wlc-mega-item">
+        <a class="wlc-mega-label wlc-mega-textlink" href="https://sgmq-connect.onrender.com/dgroup-project" target="_blank" rel="noopener noreferrer">DGROUP PROJECT QATAR FORM</a>
+      </div>
+      <div class="wlc-mega-divider"></div>
+      <div class="wlc-mega-item">
+        <a class="wlc-mega-label wlc-mega-textlink" href="https://www.ccf.org.ph/dgroup-project" target="_blank" rel="noopener noreferrer">DGROUP PROJECT</a>
+      </div>
     </div>
   </div>
 </div>
@@ -454,12 +463,16 @@
   <div class="wlc-mobile-item">
     <div class="wlc-mobile-item-row">
       <a href="#wlc-ministries" data-sec="wlc-ministries">CONNECT</a>
-      <button type="button" class="wlc-mobile-chevron" data-toggle="ministries" aria-label="Show Dgroup link" aria-expanded="false">
+      <button type="button" class="wlc-mobile-chevron" data-toggle="ministries" aria-label="Show Connect links" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
     </div>
     <div class="wlc-mobile-submenu" data-submenu="ministries">
       <a class="wlc-mobile-submenu-label wlc-mobile-submenu-textlink" href="dgroup.html">DGROUP</a>
+      <div class="wlc-mobile-submenu-divider"></div>
+      <a class="wlc-mobile-submenu-label wlc-mobile-submenu-textlink" href="https://sgmq-connect.onrender.com/dgroup-project" target="_blank" rel="noopener noreferrer">DGROUP PROJECT QATAR FORM</a>
+      <div class="wlc-mobile-submenu-divider"></div>
+      <a class="wlc-mobile-submenu-label wlc-mobile-submenu-textlink" href="https://www.ccf.org.ph/dgroup-project" target="_blank" rel="noopener noreferrer">DGROUP PROJECT</a>
     </div>
   </div>
 
@@ -493,14 +506,17 @@
 </section>
 
 <section class="wlc-fullbleed wlc-carousel" id="wlc-about">
-  <div class="wlc-slide active" style="--img:url('assets/welcome-about.jpg')"></div>
-  <div class="wlc-slide" style="--img:url('assets/welcome-about-2.jpg')"></div>
-  <div class="wlc-slide" style="--img:url('assets/welcome-about-3.jpg')"></div>
-  <div class="wlc-slide" style="--img:url('assets/welcome-about-4.jpg')"></div>
+  <div class="wlc-slide active" style="--img:url('assets/welcome-about-v2-1.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-about-v2-2.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-about-v2-3.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-about-v2-4.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-about-v2-5.jpg')"></div>
 </section>
 
-<section class="wlc-fullbleed" id="wlc-service">
-  <div class="wlc-slide active" style="--img:url('assets/welcome-service.jpg')"></div>
+<section class="wlc-fullbleed wlc-carousel" id="wlc-service">
+  <div class="wlc-slide active" style="--img:url('assets/welcome-service-v2-1.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-service-v2-2.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-service-v2-3.jpg')"></div>
 </section>
 
 <section class="wlc-fullbleed wlc-carousel" id="wlc-resources">
@@ -510,9 +526,8 @@
 </section>
 
 <section class="wlc-fullbleed wlc-carousel" id="wlc-events">
-  <div class="wlc-slide active" style="--img:url('assets/welcome-events-1.jpg')"></div>
-  <div class="wlc-slide" style="--img:url('assets/welcome-events-2.jpg')"></div>
-  <div class="wlc-slide" style="--img:url('assets/welcome-events-3.jpg')"></div>
+  <div class="wlc-slide active" style="--img:url('assets/welcome-events-v2-1.jpg')"></div>
+  <div class="wlc-slide" style="--img:url('assets/welcome-events-v2-2.jpg')"></div>
 </section>
 
 <section id="wlc-ministries" class="wlc-reveal" style="scroll-margin-top:76px; background:#EEF5F0; padding:5vw 6.05%;">

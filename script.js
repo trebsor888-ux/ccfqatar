@@ -373,7 +373,8 @@ document.addEventListener("DOMContentLoaded", function () {
   }, { threshold: 0.5 });
   secEls.forEach(function (el) { if (el) navObs.observe(el); });
 
-  // One small interval-driven carousel per photo section (Resources/About/Events).
+  // One small interval-driven carousel per photo section (Resources/About/Service/Events).
+  // Dec 2026: Service now has 3 slides, so it slides too.
   function startCarousel(containerId, ms) {
     const container = document.getElementById(containerId);
     const slides = container ? container.querySelectorAll(".wlc-slide") : null;
@@ -387,6 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   startCarousel("wlc-resources", 4500);
   startCarousel("wlc-about", 4500);
+  startCarousel("wlc-service", 4500);
   startCarousel("wlc-events", 4500);
 
   // GET IN TOUCH WITH US = Dgroup sign-up (Oct 2026). Posts to SGMQ-Connect, which saves the
