@@ -262,6 +262,69 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // Home hero right-side rolling list (Magnific-style). Every 2.4s the list moves up one row;
+  // the arrow points at the middle row, and rows further from it fade out. The rows are drawn
+  // three times so the roll can loop forever: once it reaches the third copy it snaps back to
+  // the same row in the middle copy with no animation, which looks seamless. Pauses on hover,
+  // stays still for people who ask for reduced motion, and hides while the centred
+  // "Looking for a DGROUP?" logo slide is showing so the two never overlap.
+  (function () {
+    var list = document.querySelector(".wlc-hero-list");
+    var arrow = document.querySelector(".wlc-hero-arrow");
+    if (!list || !arrow) return;
+    var track = list.querySelector(".wlc-hero-list-track");
+    var base = Array.from(track.children);
+    var n = base.length;
+    [0, 1].forEach(function () { base.forEach(function (a) { var c = a.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); }); });
+    var rows = Array.from(track.children);
+    var idx = n; // start in the middle copy
+    var rowH = function () { return rows[0].getBoundingClientRect().height; };
+
+    function paint(animate) {
+      track.style.transition = animate ? "" : "none";
+      // middle of the 7-row window is row 3 (0-based)
+      track.style.transform = "translateY(" + (-(idx - 3) * rowH()) + "px)";
+      rows.forEach(function (a, i) {
+        var d = Math.abs(i - idx);
+        a.classList.toggle("on", d === 0);
+        a.classList.toggle("near1", d === 1);
+        a.classList.toggle("near2", d === 2);
+        a.tabIndex = (i >= n && i < 2 * n) ? 0 : -1; // keyboard reaches each row once
+      });
+      if (!animate) { void track.offsetWidth; track.style.transition = ""; }
+    }
+    function sizeArrow() {
+      list.style.width = "";
+      var w = Math.max.apply(null, base.map(function (a) { return a.scrollWidth; }));
+      list.style.width = w + "px";
+      arrow.style.setProperty("--listw", w + "px");
+    }
+    function step() {
+      idx++;
+      paint(true);
+      if (idx >= 2 * n) setTimeout(function () { idx -= n; paint(false); }, 850);
+    }
+    sizeArrow(); paint(false);
+    window.addEventListener("resize", function () { sizeArrow(); paint(false); });
+
+    var paused = false;
+    list.addEventListener("mouseenter", function () { paused = true; });
+    list.addEventListener("mouseleave", function () { paused = false; });
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still) setInterval(function () { if (!paused && !document.hidden) step(); }, 2400);
+
+    var logoPanel = document.querySelector(".wlc-hero-panel-3");
+    if (logoPanel) {
+      var syncDim = function () {
+        var on = logoPanel.classList.contains("active");
+        list.classList.toggle("dim", on);
+        arrow.classList.toggle("dim", on);
+      };
+      new MutationObserver(syncDim).observe(logoPanel, { attributes: true, attributeFilter: ["class"] });
+      syncDim();
+    }
+  })();
+
   // Apple-style full-screen mobile/tablet menu (<=900px): hamburger toggles a full-screen
   // overlay nav, replacing the old approach of letting .wlc-nav-links wrap onto 2-3 rows
   // inline in the nav bar (which ate a lot of vertical space and was the root cause of an
