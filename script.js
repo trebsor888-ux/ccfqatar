@@ -325,6 +325,77 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   })();
 
+  // Background music bar (bottom-right). Off by default: "Play music" turns into a slim bar
+  // with play/pause, a timeline you can drag, the time, and X (stops and closes it). The song
+  // loops and keeps playing while visitors scroll. Nothing downloads until the button is
+  // pressed. To change the song: put the MP3 in assets/music/ and change data-src on #wlcMusic
+  // in index.html.
+  (function () {
+    var box = document.getElementById("wlcMusic");
+    if (!box) return;
+    var audio = box.querySelector("audio");
+    var openBtn = box.querySelector(".wlc-music-btn");
+    var pp = box.querySelector(".wlc-music-pp");
+    var seek = box.querySelector(".wlc-music-seek");
+    var time = box.querySelector(".wlc-music-time");
+    var closeBtn = box.querySelector(".wlc-music-close");
+    var dragging = false;
+
+    var fmt = function (s) {
+      if (!isFinite(s) || s < 0) s = 0;
+      var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = Math.floor(s % 60);
+      var mm = h ? (m < 10 ? "0" : "") + m : String(m);
+      return (h ? h + ":" : "") + mm + ":" + (r < 10 ? "0" : "") + r;
+    };
+    var paint = function () {
+      var d = audio.duration, c = audio.currentTime;
+      if (!dragging && isFinite(d) && d > 0) seek.value = String(Math.round(c / d * 1000));
+      seek.style.setProperty("--p", (seek.value / 10) + "%");
+      time.textContent = fmt(dragging && isFinite(d) ? seek.value / 1000 * d : c) + " / " + fmt(d);
+    };
+    var setPlaying = function (on) {
+      box.classList.toggle("playing", on);
+      pp.setAttribute("aria-label", on ? "Pause music" : "Play music");
+    };
+    var start = function () {
+      if (!audio.getAttribute("src")) audio.src = box.getAttribute("data-src");
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { setPlaying(false); time.textContent = "Music unavailable"; });
+    };
+
+    openBtn.addEventListener("click", function () {
+      box.classList.add("open");
+      start();
+      pp.focus({ preventScroll: true });
+    });
+    pp.addEventListener("click", function () { if (audio.paused) start(); else audio.pause(); });
+    closeBtn.addEventListener("click", function () {
+      audio.pause();
+      audio.currentTime = 0;
+      box.classList.remove("open");
+      paint();
+      openBtn.focus({ preventScroll: true });
+    });
+    seek.addEventListener("input", function () { dragging = true; paint(); });
+    seek.addEventListener("change", function () {
+      if (isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration;
+      dragging = false; paint();
+    });
+    // Soft loop: fade in over the first 1.5s and out over the last 3s of each pass, so the jump
+    // from the end back to the start isn't abrupt. (iPhones ignore volume changes from web
+    // pages, so there it simply loops.)
+    var fadeId = 0;
+    var fade = function () {
+      var d = audio.duration, c = audio.currentTime;
+      if (isFinite(d) && d > 6) audio.volume = Math.max(0, Math.min(1, c / 1.5, (d - c) / 3));
+      fadeId = requestAnimationFrame(fade);
+    };
+    audio.addEventListener("play", function () { setPlaying(true); cancelAnimationFrame(fadeId); fade(); });
+    audio.addEventListener("pause", function () { setPlaying(false); cancelAnimationFrame(fadeId); });
+    audio.addEventListener("timeupdate", paint);
+    audio.addEventListener("loadedmetadata", paint);
+  })();
+
   // Apple-style full-screen mobile/tablet menu (<=900px): hamburger toggles a full-screen
   // overlay nav, replacing the old approach of letting .wlc-nav-links wrap onto 2-3 rows
   // inline in the nav bar (which ate a lot of vertical space and was the root cause of an

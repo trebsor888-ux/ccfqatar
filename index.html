@@ -191,6 +191,45 @@
     transform:translateY(-50%); filter:drop-shadow(0 0 10px rgba(93,202,165,.6)); transition:opacity .6s ease; }
   .wlc-hero-arrow.dim { opacity:0; }
   @media (max-width:900px) { .wlc-hero-list, .wlc-hero-arrow { display:none; } }
+
+  /* Background music (Dec 2026): our own music file (data-src on #wlcMusic), off until the
+     visitor presses "Play music" (browsers block sound before a tap anyway). The button then
+     turns into a slim bar: play/pause, a timeline you can drag, the time, and X to stop.
+     Nothing is downloaded until the button is pressed (preload="none"). */
+  .wlc-music { position:fixed; right:20px; bottom:20px; z-index:990; }
+  .wlc-music-btn { display:inline-flex; align-items:center; gap:8px;
+    padding:11px 18px; border:1px solid rgba(255,255,255,.55); border-radius:999px; cursor:pointer;
+    background:rgba(6,13,18,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    color:#fff; font-family:inherit; font-weight:800; font-size:12px; line-height:1; letter-spacing:.1em; text-transform:uppercase;
+    box-shadow:0 6px 24px rgba(0,0,0,.35); transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+  .wlc-music-btn:hover, .wlc-music-btn:focus-visible { background:rgba(93,202,165,.22); border-color:#5DCAA5; box-shadow:0 0 22px rgba(93,202,165,.5); outline:none; }
+  .wlc-music-btn .wlc-music-note { font-size:16px; letter-spacing:0; }
+  .wlc-music.open .wlc-music-btn { display:none; }
+  .wlc-music-bar { display:none; align-items:center; gap:10px; width:min(400px, calc(100vw - 40px)); box-sizing:border-box;
+    padding:7px 8px 7px 14px; border:1px solid rgba(255,255,255,.35); border-radius:999px;
+    background:rgba(6,13,18,.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    color:#fff; box-shadow:0 8px 30px rgba(0,0,0,.45); }
+  .wlc-music.open .wlc-music-bar { display:flex; animation:wlcBarIn .35s cubic-bezier(.16,.84,.36,1); }
+  @keyframes wlcBarIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .wlc-music-bar .wlc-music-note { color:#5DCAA5; font-size:16px; }
+  .wlc-music.playing .wlc-music-bar .wlc-music-note { animation:wlcNote 1.2s ease-in-out infinite; }
+  @keyframes wlcNote { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+  .wlc-music-pp, .wlc-music-close { flex-shrink:0; width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center;
+    border:0; border-radius:50%; cursor:pointer; color:#fff; padding:0; }
+  .wlc-music-pp { background:#5DCAA5; color:#06231a; }
+  .wlc-music-pp:hover, .wlc-music-pp:focus-visible { box-shadow:0 0 16px rgba(93,202,165,.7); outline:none; }
+  .wlc-music-pp svg { width:12px; height:12px; fill:currentColor; }
+  .wlc-music-pp .i-play { display:none; margin-left:2px; }
+  .wlc-music:not(.playing) .wlc-music-pp .i-play { display:block; }
+  .wlc-music:not(.playing) .wlc-music-pp .i-pause { display:none; }
+  .wlc-music-close { background:rgba(255,255,255,.08); font-size:18px; line-height:1; }
+  .wlc-music-close:hover, .wlc-music-close:focus-visible { background:rgba(93,202,165,.3); outline:none; }
+  .wlc-music-seek { flex:1; min-width:60px; height:4px; margin:0; cursor:pointer; -webkit-appearance:none; appearance:none; border-radius:4px;
+    background:linear-gradient(90deg, #5DCAA5 var(--p, 0%), rgba(255,255,255,.25) var(--p, 0%)); }
+  .wlc-music-seek::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); }
+  .wlc-music-seek::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:#fff; }
+  .wlc-music-seek:focus-visible { outline:2px solid #5DCAA5; outline-offset:4px; }
+  .wlc-music-time { flex-shrink:0; font-size:11px; font-weight:600; color:#cfe9df; font-variant-numeric:tabular-nums; }
   .wlc-hero-scrim { position:absolute; inset:0; z-index:2; pointer-events:none;
     background:
       linear-gradient(90deg, rgba(6,13,18,.86), rgba(6,13,18,.52) 42%, rgba(6,13,18,.14) 72%, rgba(6,13,18,.48)),
@@ -693,6 +732,24 @@
     </div>
   </div>
 </section>
+
+<!-- Background music. To change the song: put the MP3 in assets/music/ and change data-src. -->
+<div class="wlc-music" id="wlcMusic" data-src="assets/music/christmas-jazz.mp3">
+  <button type="button" class="wlc-music-btn">
+    <span class="wlc-music-note" aria-hidden="true">&#9834;</span><span>Play music</span>
+  </button>
+  <div class="wlc-music-bar" role="group" aria-label="Music player">
+    <span class="wlc-music-note" aria-hidden="true">&#9834;</span>
+    <button type="button" class="wlc-music-pp" aria-label="Pause music">
+      <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg>
+      <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L2.9.7a.6.6 0 0 0-.9.5z"/></svg>
+    </button>
+    <input type="range" class="wlc-music-seek" min="0" max="1000" step="1" value="0" aria-label="Song position" />
+    <span class="wlc-music-time">0:00 / 0:00</span>
+    <button type="button" class="wlc-music-close" aria-label="Stop music">&times;</button>
+  </div>
+  <audio preload="none" loop></audio>
+</div>
 
 <script src="script.js"></script>
 </body>
