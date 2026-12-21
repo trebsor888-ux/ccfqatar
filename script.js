@@ -363,19 +363,63 @@ document.addEventListener("DOMContentLoaded", function () {
       if (p && p.catch) p.catch(function () { setPlaying(false); time.textContent = "Music unavailable"; });
     };
 
+    // Auto-play (Dec 2026, Ross): the bar shows when the page opens and we try to start the
+    // music. Most browsers block sound until the visitor interacts, so if that's refused the
+    // music starts on their first click/tap/key press anywhere on the page instead (scrolling
+    // doesn't count - browsers don't allow sound on scroll). Pause or X is remembered on that
+    // device (localStorage "wlcMusicOff"), so the music won't auto-start on later visits until
+    // they press play again.
+    var OFF_KEY = "wlcMusicOff";
+    var remember = function (off) {
+      try { if (off) localStorage.setItem(OFF_KEY, "1"); else localStorage.removeItem(OFF_KEY); } catch (e) {}
+    };
+    var wasTurnedOff = function () {
+      try { return localStorage.getItem(OFF_KEY) === "1"; } catch (e) { return false; }
+    };
+    var armed = false;
+    var onFirstAction = function (e) {
+      disarm();
+      if (box.contains(e.target)) return; // they're using the bar itself - let that button decide
+      if (box.classList.contains("open") && audio.paused) start();
+    };
+    var arm = function () {
+      if (armed) return;
+      armed = true;
+      ["click", "touchend", "keydown"].forEach(function (t) { document.addEventListener(t, onFirstAction, true); });
+    };
+    var disarm = function () {
+      if (!armed) return;
+      armed = false;
+      ["click", "touchend", "keydown"].forEach(function (t) { document.removeEventListener(t, onFirstAction, true); });
+    };
+
     openBtn.addEventListener("click", function () {
       box.classList.add("open");
+      remember(false);
       start();
       pp.focus({ preventScroll: true });
     });
-    pp.addEventListener("click", function () { if (audio.paused) start(); else audio.pause(); });
+    pp.addEventListener("click", function () {
+      disarm();
+      if (audio.paused) { remember(false); start(); } else { audio.pause(); remember(true); }
+    });
     closeBtn.addEventListener("click", function () {
+      disarm();
+      remember(true);
       audio.pause();
       audio.currentTime = 0;
       box.classList.remove("open");
       paint();
       openBtn.focus({ preventScroll: true });
     });
+
+    if (!wasTurnedOff()) {
+      box.classList.add("open");
+      audio.preload = "metadata"; // just enough to show 0:00 / 2:16
+      audio.src = box.getAttribute("data-src");
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { setPlaying(false); arm(); });
+    }
     seek.addEventListener("input", function () { dragging = true; paint(); });
     seek.addEventListener("change", function () {
       if (isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration;
